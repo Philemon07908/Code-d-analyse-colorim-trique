@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 
 
-# --- percentile -------------------------------------------------
+# --- masquage du blanc de la zone ---
 def masque_ligne(zone, fraction=0.01):
     """Masque des pixels de la ligne, par seuil à mi-hauteur sur le gris inversé.
 
@@ -16,7 +16,7 @@ def masque_ligne(zone, fraction=0.01):
     masque = gris_inv > fond + fraction * (pic - fond)
     return masque if masque.any() else np.ones_like(masque)
 
-# --- Le script avec le percentile --------------------------------
+# --- analyse de la couleur d'une zone ---
 def colorimetrie(source, color, fraction=0.5):
     image = cv2.imread(source)
     if image is None:
@@ -49,7 +49,7 @@ def colorimetrie(source, color, fraction=0.5):
     return stats[cle] if cle in stats else [stats["B"], stats["G"], stats["R"]]
 
 
-# --- Ratio T/C + concentration ---------------------------------------------
+# --- Mesurer de l'absorbance ---
 def mesurer_absorbance(source, color="G", fraction=0.5, seuil_min=0.05):
     valeurs = {}
     for nom in ("F (Fond)", "T (test)"):
@@ -70,6 +70,9 @@ def mesurer_absorbance(source, color="G", fraction=0.5, seuil_min=0.05):
           Ratio   : {fond / t_intensite}""")
     return absorbance_t
 
+
+    
+# --- Analyse de la concentration d'un échantillon à partir de l'absorbance ---
 def analyser_echantillon(source, color="G", fraction=0.5):
     """Mesure le ratio T/C d'une image puis en déduit la concentration.
 
